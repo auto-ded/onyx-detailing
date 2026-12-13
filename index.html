@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ONYX — детейлинг-центр: полировка, керамика, плёнка</title>
+<meta name="description" content="Детейлинг-центр ONYX: полировка кузова, керамика, оклейка полиуретановой плёнкой, химчистка салона. Бесплатный осмотр и замер ЛКП. Запись в Telegram.">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: { ink: '#0D0C0A', card: '#171512', gold: '#D4AF37' },
+        fontFamily: {
+          display: ['Unbounded', 'sans-serif'],
+          body: ['Manrope', 'sans-serif'],
+          mono: ['"JetBrains Mono"', 'monospace']
+        }
+      }
+    }
+  }
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<style>
+  :root { --gold: #D4AF37; --line: rgba(255,240,220,0.10); }
+  html, body { background: #0D0C0A; color: #ECE6DC; }
+  body { font-family: 'Manrope', sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  html.lenis, html.lenis body { height: auto; }
+  .lenis.lenis-smooth { scroll-behavior: auto !important; }
+  ::selection { background: var(--gold); color: #0B0B0D; }
+
+  .eyebrow { font-size: 13px; font-weight: 700; color: var(--gold); }
+  .btn-gold { background: var(--gold); color: #0B0B0D; transition: background .2s; }
+  .btn-gold:hover { background: #E2BF4C; }
+  .btn-line { border: 1px solid rgba(255,255,255,.22); transition: border-color .2s; }
+  .btn-line:hover { border-color: #fff; }
+  .card { background: #171512; }
+
+  .line-mask { overflow: hidden; display: block; }
+  .line-inner { display: block; transform: translateY(105%); }
+
+  /* before / after */
+  .ba { position: relative; overflow: hidden; user-select: none; touch-action: pan-y; cursor: ew-resize; }
+  .ba img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  .ba .before-wrap { position: absolute; inset: 0; clip-path: inset(0 50% 0 0); }
+  .ba .before-wrap img { filter: saturate(.45) brightness(.62) contrast(.85) blur(.6px); }
+  .swirls { position: absolute; inset: 0; pointer-events: none; opacity: .5; mix-blend-mode: screen;
+    background:
+      repeating-radial-gradient(circle at 30% 40%, rgba(255,255,255,.10) 0 1px, transparent 1px 7px),
+      repeating-radial-gradient(circle at 70% 60%, rgba(255,255,255,.08) 0 1px, transparent 1px 9px); }
+  .ba .handle { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: #fff; transform: translateX(-50%); }
+  .ba .knob { position: absolute; top: 50%; left: 50%; width: 48px; height: 48px; border-radius: 50%; transform: translate(-50%,-50%); background: #fff; color: #0B0B0D; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 20px rgba(0,0,0,.4); }
+
+  /* services */
+  .svc { position: relative; overflow: hidden; }
+  .svc img { transition: transform .8s ease; }
+  .svc:hover img { transform: scale(1.04); }
+
+  /* configurator */
+  .zone { fill: rgba(255,255,255,.04); stroke: rgba(255,255,255,.25); stroke-width: 1.2; transition: fill .3s, stroke .3s; cursor: pointer; }
+  .zone:hover { stroke: #fff; }
+  .zone.on { fill: rgba(212,175,55,.3); stroke: #D4AF37; }
+  .chip { border: 1px solid var(--line); transition: border-color .2s, background .2s; }
+  .chip:hover { border-color: rgba(255,255,255,.3); }
+  .chip.on { border-color: var(--gold); background: rgba(212,175,55,.08); color: #fff; }
+  .chip .tick { opacity: 0; }
+  .chip.on .tick { opacity: 1; }
+
+  .price-row { border-bottom: 1px solid var(--line); }
+
+  input, select, textarea { background: #0D0C0A; border: 1px solid var(--line); border-radius: 12px; outline: none; transition: border-color .2s; }
+  input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+  select option { background: #171512; }
+
+  details summary { list-style: none; cursor: pointer; }
+  details summary::-webkit-details-marker { display: none; }
+  details[open] .plus { transform: rotate(45deg); }
+  .plus { transition: transform .25s; }
+</style>
+</head>
+<body class="font-body">
+
+<!-- HEADER -->
+<header id="header" class="fixed top-0 inset-x-0 z-50 transition-colors duration-300">
+  <div class="mx-auto max-w-[1280px] px-5 md:px-8 py-4 flex items-center justify-between">
+    <a href="#top" class="font-display font-extrabold tracking-wide text-lg">ONYX<span class="text-gold">.</span></a>
+    <nav class="hidden md:flex items-center gap-8 text-sm text-white/70">
+      <a href="#results" class="hover:text-white transition">Результат</a>
+      <a href="#services" class="hover:text-white transition">Услуги и цены</a>
+      <a href="#config" class="hover:text-white transition">Калькулятор</a>
+      <a href="#cases" class="hover:text-white transition">Работы</a>
+      <a href="#reviews" class="hover:text-white transition">Отзывы</a>
+    </nav>
+    <div class="flex items-center gap-4">
+      <a href="tel:+70000000000" class="hidden lg:block text-sm font-semibold">+7 (000) 000-00-00</a>
+      <a href="#contact" class="btn-gold rounded-lg px-4 py-2.5 text-sm font-bold">Записаться</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- HERO -->
+<section id="hero" class="relative h-[100svh] min-h-[620px] overflow-hidden">
+  <img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=2400&q=80" alt="Чёрный Porsche Panamera на трассе" class="absolute inset-0 w-full h-full object-cover" id="heroImg">
+  <div class="absolute inset-0 bg-gradient-to-r from-ink via-ink/75 to-ink/10"></div>
+  <div class="absolute inset-0 bg-gradient-to-t from-ink via-transparent to-transparent"></div>
+
+  <div class="relative z-10 h-full mx-auto max-w-[1280px] px-5 md:px-8 flex flex-col justify-center">
+    <p class="eyebrow mb-5 hero-fade">Детейлинг-центр · ул. Примерная, 1 · ежедневно 9:00–21:00</p>
+    <h1 class="font-display font-extrabold leading-[1.04] text-[40px] sm:text-6xl lg:text-[104px] max-w-[1150px] tracking-[-0.02em]">
+      <span class="line-mask"><span class="line-inner">Полировка, керамика</span></span>
+      <span class="line-mask"><span class="line-inner">и плёнка, после которых</span></span>
+      <span class="line-mask"><span class="line-inner">машина <span class="text-gold">как из салона</span></span></span>
+    </h1>
+    <p class="mt-7 max-w-xl text-white/75 text-lg hero-fade">Сначала бесплатно осматриваем кузов и замеряем толщину лака, потом называем точную цену. Пока работаем, доплат не будет.</p>
+    <div class="mt-9 flex flex-wrap gap-3 hero-fade">
+      <a href="#contact" class="btn-gold rounded-lg px-6 py-4 font-bold inline-flex items-center gap-2"><i data-lucide="send" class="w-5 h-5"></i>Записаться на осмотр</a>
+      <a href="#config" class="btn-line rounded-lg px-6 py-4 font-semibold inline-flex items-center gap-2">Посчитать стоимость</a>
+    </div>
+    <div class="mt-12 flex flex-wrap items-center gap-x-8 gap-y-3 text-sm text-white/70 hero-fade">
+      <span class="flex items-center gap-2"><span class="text-gold">★★★★★</span> 4,9 на Яндекс Картах · 214 отзывов</span>
+      <span class="flex items-center gap-2"><i data-lucide="shield-check" class="w-4 h-4 text-gold"></i>Гарантия по договору</span>
+    </div>
+  </div>
+</section>
+
+<!-- FACTS -->
+<section class="border-y border-white/[.07]">
+  <div class="mx-auto max-w-[1280px] px-5 md:px-8 grid grid-cols-2 md:grid-cols-4 gap-y-8 py-10">
+    <div><div class="text-3xl md:text-4xl font-extrabold">с 2019</div><div class="text-sm text-white/55 mt-1">работаем на одном месте</div></div>
+    <div><div class="text-3xl md:text-4xl font-extrabold">3 бокса</div><div class="text-sm text-white/55 mt-1">с тёплым полом и светом под полировку</div></div>
+    <div><div class="text-3xl md:text-4xl font-extrabold">от 1 дня</div><div class="text-sm text-white/55 mt-1">керамика и химчистка салона</div></div>
+    <div><div class="text-3xl md:text-4xl font-extrabold">5 лет</div><div class="text-sm text-white/55 mt-1">гарантия производителя на плёнку</div></div>
+  </div>
+</section>
+
+<!-- BEFORE / AFTER -->
+<section id="results" class="py-20 md:py-28">
+  <div class="mx-auto max-w-[1280px] px-5 md:px-8">
+    <div class="grid md:grid-cols-[1fr_1fr] gap-6 mb-10 items-end">
+      <div>
+        <h2 class="font-display font-extrabold text-3xl md:text-[56px] leading-[1.06] reveal-up">Потяните ползунок</h2>
+      </div>
+      <p class="text-white/65 md:text-right reveal-up">Слева лак с царапинами и «паутинкой» после автомоек. Справа он же после трёх этапов полировки.</p>
+    </div>
+
+    <div class="ba rounded-2xl aspect-[4/3] md:aspect-[21/9] border border-white/[.08]" id="ba">
+      <img src="https://images.unsplash.com/photo-1544636331-e26879cd4d9b?auto=format&fit=crop&w=2400&q=80" alt="Кузов после полировки">
+      <div class="before-wrap" id="baBefore">
+        <img src="https://images.unsplash.com/photo-1544636331-e26879cd4d9b?auto=format&fit=crop&w=2400&q=80" alt="Кузов до полировки">
+        <div class="swirls"></div>
+      </div>
+      <div class="handle" id="baHandle"></div>
+      <div class="knob" id="baKnob"><i data-lucide="move-horizontal" class="w-5 h-5"></i></div>
+      <div class="absolute bottom-4 left-4 bg-black/60 rounded-md px-3 py-1.5 text-sm font-semibold">До</div>
+      <div class="absolute bottom-4 right-4 bg-black/60 rounded-md px-3 py-1.5 text-sm font-semibold text-gold">После</div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES + PRICES -->
+<section id="services" class="py-20 md:py-28 border-t border-white/[.07]">
+  <div class="mx-auto max-w-[1280px] px-5 md:px-8">
+    <h2 class="font-display font-extrabold text-3xl md:text-[56px] leading-[1.06] mb-10 reveal-up">Чем занимаемся</h2>
+
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+      <a href="#config" class="svc card rounded-2xl overflow-hidden flex flex-col md:col-span-7 md:row-span-2">
+        <div class="aspect-[4/3] md:aspect-auto md:grow overflow-hidden"><img src="https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&w=1200&q=80" alt="BMW M4 в защитной плёнке" class="w-full h-full object-cover" loading="lazy"></div>
+        <div class="p-6 flex flex-col gap-3 grow">
+          <h3 class="font-display text-2xl md:text-[34px] leading-[1.08] font-extrabold">Оклейка полиуретановой плёнкой</h3>
+          <p class="text-white/60 text-sm grow">Защищает от сколов, песка и реагентов. Мелкие царапины на плёнке затягиваются сами на солнце.</p>
+          <div class="flex items-center justify-between pt-2"><span class="font-bold text-gold">от 45 000 ₽</span><span class="text-sm text-white/50">2–5 дней</span></div>
+        </div>
+      </a>
+      <a href="#config" class="svc card rounded-2xl overflow-hidden flex flex-col md:col-span-5">
+        <div class="aspect-[16/9] overflow-hidden"><img src="https://images.unsplash.com/photo-1607860108855-64acf2078ed9?auto=format&fit=crop&w=1200&q=80" alt="Мойка кузова перед нанесением керамики" class="w-full h-full object-cover" loading="lazy"></div>
+        <div class="p-6 flex flex-col gap-3 grow">
+          <h3 class="text-xl font-extrabold">Керамическое покрытие</h3>
+          <p class="text-white/60 text-sm grow">Сначала моем и обезжириваем кузов, потом наносим керамику. Блеск и водоотталкивание держатся до 3 лет, машину легче мыть.</p>
+          <div class="flex items-center justify-between pt-2"><span class="font-bold text-gold">от 25 000 ₽</span><span class="text-sm text-white/50">1–2 дня</span></div>
+        </div>
+      </a>
+      <a href="#results" class="svc card rounded-2xl overflow-hidden flex flex-col md:col-span-5">
+        <div class="aspect-[16/9] overflow-hidden"><img src="https://images.unsplash.com/photo-1503736334956-4c8f8e92946d?auto=format&fit=crop&w=1200&q=80" alt="Оранжевая Ferrari после полировки" class="w-full h-full object-cover" loading="lazy"></div>
+        <div class="p-6 flex flex-col gap-3 grow">
+          <h3 class="text-xl font-extrabold">Полировка кузова</h3>
+          <p class="text-white/60 text-sm grow">Снимаем царапины, голограммы и следы от моек, возвращаем лаку глубину цвета. Сначала замеряем толщину ЛКП, лишнего не снимаем.</p>
+          <div class="flex items-center justify-between pt-2"><span class="font-bold text-gold">от 18 000 ₽</span><span class="text-sm text-white/50">1–3 дня</span></div>
+        </div>
+      </a>
+    </div>
+
+    <div class="card rounded-2xl mt-5 p-6 md:p-8">
+      <div class="flex items-center justify-between mb-4"><h3 class="text-lg font-extrabold">Остальные услуги</h3><span class="text-sm text-white/50">цены для седана</span></div>
+      <div class="price-row flex justify-between py-3"><span>Химчистка салона полная</span><span class="font-semibold">от 12 000 ₽</span></div>
+      <div class="price-row flex justify-between py-3"><span>Шумоизоляция (двери, пол, арки)</span><span class="font-semibold">от 30 000 ₽</span></div>
+      <div class="price-row flex justify-between py-3"><span>Полировка и бронирование фар</span><span class="font-semibold">от 5 000 ₽</span></div>
+      <div class="price-row flex justify-between py-3"><span>Антидождь на всё остекление</span><span class="font-semibold">от 3 500 ₽</span></div>
+      <div class="flex justify-between py-3"><span>Предпродажная подготовка</span><span class="font-semibold">от 9 000 ₽</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONFIGURATOR -->
+<section id="config" class="py-20 md:py-28 border-t border-white/[.07]">
+  <div class="mx-auto max-w-[1280px] px-5 md:px-8">
+    <div class="grid md:grid-cols-2 gap-6 mb-10 items-end">
+      <div>
+        <h2 class="font-display font-extrabold text-3xl md:text-[56px] leading-[1.06] reveal-up">Сколько стоит оклейка</h2>
+      </div>
+      <p class="text-white/65 md:text-right reveal-up">Выберите класс машины и зоны. Здесь цена примерная, точную назовём после осмотра.</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-[1.3fr_1fr] gap-5">
+      <div class="card rounded-2xl p-6 md:p-8">
+        <div class="flex flex-wrap gap-2 mb-8" id="classChips">
+          <button class="chip on rounded-lg px-4 py-2 text-sm" data-k="1">Седан / хэтчбек</button>
+          <button class="chip rounded-lg px-4 py-2 text-sm" data-k="1.2">Бизнес-класс</button>
+          <button class="chip rounded-lg px-4 py-2 text-sm" data-k="1.35">Кроссовер / внедорожник</button>
+          <button class="chip rounded-lg px-4 py-2 text-sm" data-k="1.6">Премиум / спорт</button>
+        </div>
+
+        <svg viewBox="0 0 640 300" class="w-full h-auto" id="carSvg" aria-label="Схема зон оклейки, вид сверху">
+          <rect x="60" y="60" width="520" height="180" rx="80" fill="#1f1c18" stroke="rgba(255,255,255,.12)"/>
+          <path class="zone" data-zone="bumper" d="M60 140 C60 96 90 60 140 60 L150 60 L150 240 L140 240 C90 240 60 204 60 160 Z"/>
+          <path class="zone" data-zone="hood" d="M152 64 L285 72 L285 228 L152 236 Z"/>
+          <path class="zone" data-zone="roof" d="M300 84 L455 84 Q470 150 455 216 L300 216 Q288 150 300 84 Z"/>
+          <path class="zone" data-zone="sides" d="M290 60 L500 60 L500 78 L290 78 Z M290 222 L500 222 L500 240 L290 240 Z"/>
+          <path class="zone" data-zone="rear" d="M505 60 L520 60 C560 60 580 96 580 140 L580 160 C580 204 560 240 520 240 L505 240 Z"/>
+          <rect class="zone" data-zone="mirrors" x="276" y="38" width="22" height="18" rx="6"/>
+          <rect class="zone" data-zone="mirrors" x="276" y="244" width="22" height="18" rx="6"/>
+          <path d="M288 78 Q278 150 288 222" stroke="rgba(255,255,255,.25)" fill="none"/>
+          <path d="M462 84 Q474 150 462 216" stroke="rgba(255,255,255,.18)" fill="none"/>
+          <g font-family="Manrope" font-size="12" fill="rgba(255,255,255,.5)"><text x="70" y="30">перед</text><text x="545" y="30">зад</text></g>
+        </svg>
+        <p class="text-sm text-white/50 mt-4">Нажмите на зону на схеме или в списке справа</p>
+      </div>
+
+      <div class="card rounded-2xl p-6 md:p-8 flex flex-col">
+        <div class="grid grid-cols-3 gap-2 mb-6" id="packChips">
+          <button class="chip rounded-lg py-2.5 text-sm" data-pack="risk">Зона риска</button>
+          <button class="chip rounded-lg py-2.5 text-sm" data-pack="full">Весь кузов</button>
+          <button class="chip rounded-lg py-2.5 text-sm" data-pack="none">Сбросить</button>
+        </div>
+        <div class="flex flex-col gap-2 mb-6" id="zoneList"></div>
+        <div class="mt-auto border-t border-white/10 pt-6">
+          <div class="flex justify-between text-sm text-white/60 mb-2"><span>Защищено кузова: <b class="text-white"><span id="cover">0</span>%</b></span><span>Срок: <b class="text-white"><span id="days">0</span> дн.</b></span></div>
+          <div class="h-1.5 rounded-full bg-white/10 overflow-hidden mb-6"><div id="coverBar" class="h-full bg-gold" style="width:0%"></div></div>
+          <div class="text-sm text-white/60">Примерная стоимость</div>
+          <div class="font-display font-extrabold text-4xl text-gold mt-1">от <span id="price">0</span> ₽</div>
+          <a href="#contact" class="btn-gold rounded-lg w-full mt-6 py-4 font-bold inline-flex justify-center items-center gap-2"><i data-lucide="send" class="w-5 h-5"></i>Записаться на осмотр</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CASES — HORIZONTAL SCROLL -->
+<section id="cases" class="relative border-t border-white/[.07]">
+  <div class="h-[100svh] flex flex-col justify-center overflow-hidden" id="casesPin">
+    <div class="mx-auto max-w-[1280px] w-full px-5 md:px-8 mb-8 flex items-end justify-between">
+      <div>
+        <h2 class="font-display font-extrabold text-3xl md:text-[56px] leading-[1.06]">Последние машины</h2>
+      </div>
+      <div class="text-white/40 text-sm"><span id="caseIdx" class="text-white">1</span> из 6</div>
+    </div>
+    <div class="flex gap-5 pl-5 md:pl-8 pr-[10vw] w-max" id="casesTrack">
+      <article class="w-[80vw] md:w-[36vw] shrink-0">
+        <div class="rounded-2xl overflow-hidden aspect-[4/3]"><img src="https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=1400&q=80" class="w-full h-full object-cover" alt="Ford Mustang" loading="lazy"></div>
+        <div class="mt-4"><div class="font-extrabold text-lg">Ford Mustang</div><div class="text-sm text-white/55 mt-1">Полировка в 2 этапа и керамика · 2 дня</div></div>
+      </article>
+      <article class="w-[80vw] md:w-[36vw] shrink-0">
+        <div class="rounded-2xl overflow-hidden aspect-[4/3]"><img src="https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1400&q=80" class="w-full h-full object-cover" alt="Chevrolet Camaro" loading="lazy"></div>
+        <div class="mt-4"><div class="font-extrabold text-lg">Chevrolet Camaro</div><div class="text-sm text-white/55 mt-1">Плёнка на весь кузов · 5 дней</div></div>
+      </article>
+      <article class="w-[80vw] md:w-[36vw] shrink-0">
+        <div class="rounded-2xl overflow-hidden aspect-[4/3]"><img src="https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=1400&q=80" class="w-full h-full object-cover" alt="BMW M5" loading="lazy"></div>
+        <div class="mt-4"><div class="font-extrabold text-lg">BMW M5</div><div class="text-sm text-white/55 mt-1">Зона риска и бронирование фар · 2 дня</div></div>
+      </article>
+      <article class="w-[80vw] md:w-[36vw] shrink-0">
+        <div class="rounded-2xl overflow-hidden aspect-[4/3]"><img src="https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=1400&q=80" class="w-full h-full object-cover" alt="Mercedes-AMG GT" loading="lazy"></div>
+        <div class="mt-4"><div class="font-extrabold text-lg">Mercedes-AMG GT</div><div class="text-sm text-white/55 mt-1">Матовая плёнка на весь кузов · 6 дней</div></div>
+      </article>
+      <article class="w-[80vw] md:w-[36vw] shrink-0">
+        <div class="rounded-2xl overflow-hidden aspect-[4/3]"><img src="https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?auto=format&fit=crop&w=1400&q=80" class="w-full h-full object-cover" alt="Audi RS6 Avant" loading="lazy"></div>
+        <div class="mt-4"><div class="font-extrabold text-lg">Audi RS6 Avant</div><div class="text-sm text-white/55 mt-1">Керамика и химчистка салона · 2 дня</div></div>
+      </article>
+      <article class="w-[80vw] md:w-[36vw] shrink-0">
+        <div class="rounded-2xl overflow-hidden aspect-[4/3]"><img src="https://images.unsplash.com/photo-1583121274602-3e2820c69888?auto=format&fit=crop&w=1400&q=80" class="w-full h-full object-cover" alt="Ferrari LaFerrari" loading="lazy"></div>
+        <div class="mt-4"><div class="font-extrabold text-lg">Ferrari LaFerrari</div><div class="text-sm text-white/55 mt-1">Полировка в 3 этапа · 3 дня</div></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="py-20 md:py-28 border-t border-white/[.07]">
+  <div class="mx-auto max-w-[1280px] px-5 md:px-8">
+    <h2 class="font-display font-extrabold text-3xl md:text-[56px] leading-[1.06] mb-10 reveal-up">Четыре шага</h2>
+    <ol class="border-t border-white/10">
+      <li class="grid grid-cols-[48px_1fr] md:grid-cols-[80px_260px_1fr] gap-x-4 gap-y-1 py-6 border-b border-white/10"><span class="text-gold font-extrabold text-xl">1</span><h3 class="font-bold text-lg">Пишете в Telegram</h3><p class="col-start-2 md:col-start-3 text-white/60">Отвечаем в течение 10–15 минут и договариваемся о времени осмотра.</p></li>
+      <li class="grid grid-cols-[48px_1fr] md:grid-cols-[80px_260px_1fr] gap-x-4 gap-y-1 py-6 border-b border-white/10"><span class="text-gold font-extrabold text-xl">2</span><h3 class="font-bold text-lg">Осмотр, 20 минут</h3><p class="col-start-2 md:col-start-3 text-white/60">Смотрим кузов под светом, замеряем толщину лака, называем цену и срок.</p></li>
+      <li class="grid grid-cols-[48px_1fr] md:grid-cols-[80px_260px_1fr] gap-x-4 gap-y-1 py-6 border-b border-white/10"><span class="text-gold font-extrabold text-xl">3</span><h3 class="font-bold text-lg">Работа</h3><p class="col-start-2 md:col-start-3 text-white/60">Присылаем фото и видео по ходу работы. Цена не меняется.</p></li>
+      <li class="grid grid-cols-[48px_1fr] md:grid-cols-[80px_260px_1fr] gap-x-4 gap-y-1 py-6 border-b border-white/10"><span class="text-gold font-extrabold text-xl">4</span><h3 class="font-bold text-lg">Выдача</h3><p class="col-start-2 md:col-start-3 text-white/60">Принимаете машину при дневном свете, получаете договор и памятку по уходу.</p></li>
+    </ol>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section id="reviews" class="py-20 md:py-28 border-t border-white/[.07]">
+  <div class="mx-auto max-w-[1280px] px-5 md:px-8">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+      <div>
+        <h2 class="font-display font-extrabold text-3xl md:text-[56px] leading-[1.06] reveal-up">Что пишут клиенты</h2>
+      </div>
+      <a href="#" class="text-sm text-white/70 hover:text-white underline underline-offset-4">Все 214 отзывов на Яндекс Картах →</a>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+      <div class="card rounded-2xl p-6 md:p-10 md:col-span-7 md:row-span-2 flex flex-col justify-between">
+        <div class="text-gold mb-3">★★★★★</div>
+        <p class="text-white/90 text-xl md:text-2xl leading-snug font-semibold">Делал зону риска на новую Камри. Перед этим объездил три студии: тут единственные показали, как будут заворачивать края плёнки. Через полгода ни одного отклеившегося угла.</p>
+        <div class="mt-5 text-sm"><b>Андрей К.</b> <span class="text-white/45">· Яндекс Карты, октябрь</span></div>
+      </div>
+      <div class="card rounded-2xl p-6 md:col-span-5">
+        <div class="text-gold mb-3">★★★★★</div>
+        <p class="text-white/80 text-sm leading-relaxed">Отдавала машину на химчистку после собаки. Забрала без запаха, шерсти нигде нет, даже в швах сидений. Помыли ещё и коврики в багажнике, хотя я не просила.</p>
+        <div class="mt-5 text-sm"><b>Марина С.</b> <span class="text-white/45">· Яндекс Карты, сентябрь</span></div>
+      </div>
+      <div class="card rounded-2xl p-6 md:col-span-5">
+        <div class="text-gold mb-3">★★★★☆</div>
+        <p class="text-white/80 text-sm leading-relaxed">Полировка и керамика на чёрный X5. Результат отличный, звезду снял за то, что задержали на полдня. Зато предупредили заранее и сделали скидку на антидождь.</p>
+        <div class="mt-5 text-sm"><b>Руслан Т.</b> <span class="text-white/45">· Яндекс Карты, август</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="py-20 md:py-28 border-t border-white/[.07]">
+  <div class="mx-auto max-w-[900px] px-5 md:px-8">
+    <h2 class="font-display font-extrabold text-3xl md:text-[56px] leading-[1.06] mb-10">Вопросы</h2>
+    <div class="flex flex-col gap-3">
+      <details class="card rounded-xl p-5"><summary class="flex justify-between items-center font-semibold">Можно ли полировать машину зимой?<span class="plus text-2xl text-gold">+</span></summary><p class="text-white/65 text-sm mt-3">Да. Бокс тёплый, машина час стоит и прогревается перед работой. Керамика полимеризуется в боксе, поэтому забираете машину на следующий день.</p></details>
+      <details class="card rounded-xl p-5"><summary class="flex justify-between items-center font-semibold">Плёнка испортит лак, когда её снимут?<span class="plus text-2xl text-gold">+</span></summary><p class="text-white/65 text-sm mt-3">Нет, если лак заводской. Перед оклейкой замеряем толщину ЛКП: если деталь перекрашивалась, предупредим заранее.</p></details>
+      <details class="card rounded-xl p-5"><summary class="flex justify-between items-center font-semibold">Где оставить машину, пока вы работаете?<span class="plus text-2xl text-gold">+</span></summary><p class="text-white/65 text-sm mt-3">Машина стоит у нас в закрытом боксе под видеонаблюдением. Можем вызвать вам такси.</p></details>
+      <details class="card rounded-xl p-5"><summary class="flex justify-between items-center font-semibold">Работаете по безналу и с юрлицами?<span class="plus text-2xl text-gold">+</span></summary><p class="text-white/65 text-sm mt-3">Да, принимаем карты и переводы, выставляем счёт для юрлиц.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="py-20 md:py-28 border-t border-white/[.07]">
+  <div class="mx-auto max-w-[1280px] px-5 md:px-8 grid grid-cols-1 lg:grid-cols-2 gap-12">
+    <div>
+      <h2 class="font-display font-extrabold text-3xl md:text-[56px] leading-[1.06] mb-6 reveal-up">Запишитесь на бесплатный осмотр</h2>
+      <p class="text-white/65 max-w-md mb-8">Оставьте заявку или сразу напишите в Telegram. Перезвоним или ответим в течение 15 минут, ежедневно с 9:00 до 21:00.</p>
+      <a href="#" class="btn-gold rounded-lg px-6 py-4 font-bold inline-flex items-center gap-2 mb-10"><i data-lucide="send" class="w-5 h-5"></i>Написать в Telegram</a>
+      <div class="flex flex-col gap-4 text-sm">
+        <a href="tel:+70000000000" class="flex items-center gap-3 hover:text-gold transition"><i data-lucide="phone" class="w-5 h-5 text-white/50"></i>+7 (000) 000-00-00</a>
+        <span class="flex items-center gap-3"><i data-lucide="map-pin" class="w-5 h-5 text-white/50"></i>ул. Примерная, 1, въезд со двора, 2-й бокс</span>
+        <span class="flex items-center gap-3"><i data-lucide="clock" class="w-5 h-5 text-white/50"></i>Ежедневно 9:00–21:00</span>
+      </div>
+    </div>
+    <form id="leadForm" class="card rounded-2xl p-6 md:p-8 flex flex-col gap-5">
+      <label class="flex flex-col gap-2 text-sm text-white/70">Имя<input required name="name" class="px-4 py-3 text-base text-white" placeholder="Как к вам обращаться"></label>
+      <label class="flex flex-col gap-2 text-sm text-white/70">Телефон или ник в Telegram<input required name="contact" class="px-4 py-3 text-base text-white" placeholder="+7 … или @username"></label>
+      <label class="flex flex-col gap-2 text-sm text-white/70">Машина<input name="car" class="px-4 py-3 text-base text-white" placeholder="Например, Kia K5, 2022"></label>
+      <label class="flex flex-col gap-2 text-sm text-white/70">Что интересует
+        <select name="service" class="px-4 py-3 text-base text-white">
+          <option>Оклейка плёнкой</option><option>Керамика</option><option>Полировка</option><option>Химчистка салона</option><option>Шумоизоляция</option><option>Пока не знаю, нужна консультация</option>
+        </select>
+      </label>
+      <button type="submit" class="btn-gold rounded-lg py-4 font-bold mt-1">Отправить заявку</button>
+      <p class="text-xs text-white/40">Нажимая кнопку, вы соглашаетесь на обработку персональных данных.</p>
+      <div id="formOk" class="hidden rounded-xl border border-gold/40 bg-gold/5 p-4 text-sm"><b class="text-gold">Заявка отправлена.</b> Это демо-версия: на рабочем сайте заявка сразу приходит владельцу в Telegram.</div>
+    </form>
+  </div>
+</section>
+
+</main>
+
+<footer class="border-t border-white/[.07] py-10">
+  <div class="mx-auto max-w-[1280px] px-5 md:px-8 flex flex-col md:flex-row justify-between gap-4 text-sm text-white/45">
+    <span><b class="text-white font-display">ONYX<span class="text-gold">.</span></b> · детейлинг-центр · © 2026</span>
+    <span>Демо-концепт сайта. Фото — Unsplash.</span>
+    <a href="#top" class="hover:text-white transition">Наверх ↑</a>
+  </div>
+</footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  lucide.createIcons();
+  gsap.registerPlugin(ScrollTrigger);
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const lenis = new Lenis({ duration: 1.05, smoothWheel: true });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add(time => lenis.raf(time * 1000));
+  gsap.ticker.lagSmoothing(0);
+  document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+    const id = a.getAttribute('href');
+    if (id.length > 1 && document.querySelector(id)) { e.preventDefault(); lenis.scrollTo(id, { offset: -10 }); }
+  }));
+
+  const header = document.getElementById('header');
+  ScrollTrigger.create({ start: 60, onUpdate: self => {
+    const on = self.scroll() > 60;
+    header.style.background = on ? 'rgba(13,12,10,.92)' : 'transparent';
+    header.style.backdropFilter = on ? 'blur(10px)' : 'none';
+    header.style.borderBottom = on ? '1px solid rgba(255,255,255,.07)' : '0';
+  }});
+
+  /* Hero */
+  if (!reduce) {
+    gsap.timeline({ delay: .1 })
+      .from('#heroImg', { scale: 1.08, duration: 1.8, ease: 'power2.out' })
+      .to('.line-inner', { y: 0, duration: 1, stagger: .1, ease: 'power3.out' }, .2)
+      .from('.hero-fade', { y: 16, opacity: 0, duration: .8, stagger: .08, ease: 'power2.out' }, .6);
+    gsap.to('#heroImg', { yPercent: 8, ease: 'none', scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true } });
+    gsap.utils.toArray('.reveal-up').forEach(el => gsap.from(el, { y: 24, opacity: 0, duration: .8, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 90%' } }));
+  } else {
+    gsap.set('.line-inner', { y: 0 });
+  }
+
+  /* Before / After */
+  const ba = document.getElementById('ba'), bef = document.getElementById('baBefore'), handle = document.getElementById('baHandle'), knob = document.getElementById('baKnob');
+  let dragging = false;
+  const setPos = p => { p = Math.max(0, Math.min(100, p)); bef.style.clipPath = `inset(0 ${100 - p}% 0 0)`; handle.style.left = knob.style.left = p + '%'; };
+  const fromEvent = e => { const r = ba.getBoundingClientRect(); setPos((e.clientX - r.left) / r.width * 100); };
+  ba.addEventListener('pointerdown', e => { dragging = true; ba.setPointerCapture(e.pointerId); fromEvent(e); });
+  ba.addEventListener('pointermove', e => { if (dragging) fromEvent(e); });
+  ba.addEventListener('pointerup', () => dragging = false);
+  ba.addEventListener('pointercancel', () => dragging = false);
+
+  /* Configurator */
+  const ZONES = {
+    bumper:  { name: 'Передний бампер', price: 18000, cover: 12, days: 1 },
+    hood:    { name: 'Капот и передние крылья', price: 27000, cover: 22, days: 1 },
+    mirrors: { name: 'Зеркала и фары', price: 9000, cover: 4, days: 0.5 },
+    roof:    { name: 'Крыша и стойки', price: 22000, cover: 16, days: 1 },
+    sides:   { name: 'Двери и пороги', price: 38000, cover: 30, days: 1.5 },
+    rear:    { name: 'Задний бампер и багажник', price: 21000, cover: 16, days: 1 }
+  };
+  const ALL = Object.keys(ZONES);
+  const PACKS = { risk: ['bumper', 'hood', 'mirrors'], full: ALL, none: [] };
+  let selected = new Set(PACKS.risk), k = 1;
+  const list = document.getElementById('zoneList');
+  ALL.forEach(id => {
+    const z = ZONES[id], b = document.createElement('button');
+    b.className = 'chip rounded-lg px-4 py-2.5 flex items-center justify-between text-sm';
+    b.dataset.zone = id;
+    b.innerHTML = `<span class="flex items-center gap-2"><span class="tick text-gold">✓</span>${z.name}</span><span class="text-white/50">${z.price.toLocaleString('ru-RU')} ₽</span>`;
+    b.addEventListener('click', () => toggle(id));
+    list.appendChild(b);
+  });
+  document.querySelectorAll('#carSvg .zone').forEach(p => p.addEventListener('click', () => toggle(p.dataset.zone)));
+  document.querySelectorAll('#packChips .chip').forEach(b => b.addEventListener('click', () => { selected = new Set(PACKS[b.dataset.pack]); render(); }));
+  document.querySelectorAll('#classChips .chip').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#classChips .chip').forEach(x => x.classList.remove('on')); b.classList.add('on'); k = parseFloat(b.dataset.k); render();
+  }));
+  function toggle(id) { selected.has(id) ? selected.delete(id) : selected.add(id); render(); }
+  const priceEl = document.getElementById('price'), coverEl = document.getElementById('cover'), daysEl = document.getElementById('days'), bar = document.getElementById('coverBar');
+  function render() {
+    document.querySelectorAll('[data-zone]').forEach(el => el.classList.toggle('on', selected.has(el.dataset.zone)));
+    let price = 0, cover = 0, days = 0;
+    selected.forEach(id => { price += ZONES[id].price; cover += ZONES[id].cover; days += ZONES[id].days; });
+    if (selected.size === ALL.length) price *= 0.85;
+    price = Math.round(price * k / 500) * 500;
+    const isRisk = selected.size === 3 && PACKS.risk.every(z => selected.has(z));
+    const pack = selected.size === ALL.length ? 'full' : isRisk ? 'risk' : '';
+    document.querySelectorAll('#packChips .chip').forEach(b => b.classList.toggle('on', b.dataset.pack === pack));
+    priceEl.textContent = price.toLocaleString('ru-RU');
+    coverEl.textContent = cover;
+    daysEl.textContent = Math.ceil(days);
+    bar.style.width = cover + '%';
+  }
+  render();
+
+  /* Horizontal gallery */
+  const cTrack = document.getElementById('casesTrack'), idx = document.getElementById('caseIdx');
+  const dist = () => cTrack.scrollWidth - window.innerWidth;
+  gsap.to(cTrack, { x: () => -dist(), ease: 'none', scrollTrigger: {
+    trigger: '#cases', pin: '#casesPin', start: 'top top', end: () => '+=' + dist(), scrub: 1, invalidateOnRefresh: true,
+    onUpdate: s => { idx.textContent = Math.min(6, Math.floor(s.progress * 6) + 1); }
+  }});
+
+  /* Demo form */
+  document.getElementById('leadForm').addEventListener('submit', e => {
+    e.preventDefault();
+    document.getElementById('formOk').classList.remove('hidden');
+    e.target.reset();
+  });
+
+  window.addEventListener('load', () => ScrollTrigger.refresh());
+});
+</script>
+</body>
+</html>
