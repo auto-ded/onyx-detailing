@@ -426,6 +426,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const ba = document.getElementById('ba'), bef = document.getElementById('baBefore'), handle = document.getElementById('baHandle'), knob = document.getElementById('baKnob');
   let dragging = false;
   const setPos = p => { p = Math.max(0, Math.min(100, p)); bef.style.clipPath = `inset(0 ${100 - p}% 0 0)`; handle.style.left = knob.style.left = p + '%'; };
+  setPos(70);
   const fromEvent = e => { const r = ba.getBoundingClientRect(); setPos((e.clientX - r.left) / r.width * 100); };
   ba.addEventListener('pointerdown', e => { dragging = true; ba.setPointerCapture(e.pointerId); fromEvent(e); });
   ba.addEventListener('pointermove', e => { if (dragging) fromEvent(e); });
