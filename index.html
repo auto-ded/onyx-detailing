@@ -49,8 +49,7 @@
   .ba { position: relative; overflow: hidden; user-select: none; touch-action: pan-y; cursor: ew-resize; }
   .ba img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
   .ba .before-wrap { position: absolute; inset: 0; clip-path: inset(0 50% 0 0); }
-  #baBeforeImg { object-position: 50% 60%; }
-  #baAfterImg { object-position: 30% 78%; transform: scale(1.9); transform-origin: 30% 78%; }
+  
   .swirls { position: absolute; inset: 0; pointer-events: none; opacity: .5; mix-blend-mode: screen;
     background:
       repeating-radial-gradient(circle at 30% 40%, rgba(255,255,255,.10) 0 1px, transparent 1px 7px),
@@ -143,13 +142,13 @@
       <div>
         <h2 class="font-display font-extrabold text-3xl md:text-[56px] leading-[1.06] reveal-up">Потяните ползунок</h2>
       </div>
-      <p class="text-white/65 md:text-right reveal-up">Слева — как машины к нам приезжают после зимы. Справа — после мойки, полировки и керамики.</p>
+      <p class="text-white/65 md:text-right reveal-up">Одна и та же машина: слева — как приехала после зимы, справа — после мойки, полировки и керамики.</p>
     </div>
 
     <div class="ba rounded-2xl aspect-[4/3] md:aspect-[21/9] border border-white/[.08]" id="ba">
-      <img src="https://images.unsplash.com/photo-1765891771424-7168b298491a?auto=format&fit=crop&w=2400&q=80" alt="Чистый тёмно-синий кроссовер после детейлинга" id="baAfterImg">
+      <img src="img/after.jpg" alt="Audi RS6 после мойки и полировки" id="baAfterImg">
       <div class="before-wrap" id="baBefore">
-        <img src="https://images.unsplash.com/photo-1770935883781-a2f5a52b69da?auto=format&fit=crop&w=2400&q=80" alt="Грязный тёмно-синий кроссовер до мойки" id="baBeforeImg">
+        <img src="img/before.jpg" alt="Та же Audi RS6 до мойки, в грязи" id="baBeforeImg">
       </div>
       <div class="handle" id="baHandle"></div>
       <div class="knob" id="baKnob"><i data-lucide="move-horizontal" class="w-5 h-5"></i></div>
