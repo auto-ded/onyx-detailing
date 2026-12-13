@@ -49,7 +49,8 @@
   .ba { position: relative; overflow: hidden; user-select: none; touch-action: pan-y; cursor: ew-resize; }
   .ba img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
   .ba .before-wrap { position: absolute; inset: 0; clip-path: inset(0 50% 0 0); }
-  .ba .before-wrap img { filter: saturate(.45) brightness(.62) contrast(.85) blur(.6px); }
+  #baBeforeImg { object-position: 50% 60%; }
+  #baAfterImg { object-position: 30% 78%; transform: scale(1.9); transform-origin: 30% 78%; }
   .swirls { position: absolute; inset: 0; pointer-events: none; opacity: .5; mix-blend-mode: screen;
     background:
       repeating-radial-gradient(circle at 30% 40%, rgba(255,255,255,.10) 0 1px, transparent 1px 7px),
@@ -107,14 +108,14 @@
 <main id="top">
 
 <!-- HERO -->
-<section id="hero" class="relative h-[100svh] min-h-[620px] overflow-hidden">
+<section id="hero" class="relative min-h-[100svh] overflow-hidden flex">
   <img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=2400&q=80" alt="Чёрный Porsche Panamera на трассе" class="absolute inset-0 w-full h-full object-cover" id="heroImg">
   <div class="absolute inset-0 bg-gradient-to-r from-ink via-ink/75 to-ink/10"></div>
   <div class="absolute inset-0 bg-gradient-to-t from-ink via-transparent to-transparent"></div>
 
-  <div class="relative z-10 h-full mx-auto max-w-[1280px] px-5 md:px-8 flex flex-col justify-center">
+  <div class="relative z-10 w-full mx-auto max-w-[1280px] px-5 md:px-8 pt-32 pb-16 flex flex-col justify-center">
     <p class="eyebrow mb-5 hero-fade">Детейлинг-центр · ул. Примерная, 1 · ежедневно 9:00–21:00</p>
-    <h1 class="font-display font-extrabold leading-[1.04] text-[40px] sm:text-6xl lg:text-[104px] max-w-[1150px] tracking-[-0.02em]">
+    <h1 class="font-display font-extrabold leading-[1.04] text-[40px] sm:text-6xl lg:text-[clamp(64px,6.2vw,96px)] max-w-[1100px] tracking-[-0.02em]">
       <span class="line-mask"><span class="line-inner">Полировка, керамика</span></span>
       <span class="line-mask"><span class="line-inner">и плёнка, после которых</span></span>
       <span class="line-mask"><span class="line-inner">машина <span class="text-gold">как из салона</span></span></span>
@@ -148,14 +149,13 @@
       <div>
         <h2 class="font-display font-extrabold text-3xl md:text-[56px] leading-[1.06] reveal-up">Потяните ползунок</h2>
       </div>
-      <p class="text-white/65 md:text-right reveal-up">Слева лак с царапинами и «паутинкой» после автомоек. Справа он же после трёх этапов полировки.</p>
+      <p class="text-white/65 md:text-right reveal-up">Слева — как машины к нам приезжают после зимы. Справа — после мойки, полировки и керамики.</p>
     </div>
 
     <div class="ba rounded-2xl aspect-[4/3] md:aspect-[21/9] border border-white/[.08]" id="ba">
-      <img src="https://images.unsplash.com/photo-1544636331-e26879cd4d9b?auto=format&fit=crop&w=2400&q=80" alt="Кузов после полировки">
+      <img src="https://images.unsplash.com/photo-1765891771424-7168b298491a?auto=format&fit=crop&w=2400&q=80" alt="Чистый тёмно-синий кроссовер после детейлинга" id="baAfterImg">
       <div class="before-wrap" id="baBefore">
-        <img src="https://images.unsplash.com/photo-1544636331-e26879cd4d9b?auto=format&fit=crop&w=2400&q=80" alt="Кузов до полировки">
-        <div class="swirls"></div>
+        <img src="https://images.unsplash.com/photo-1770935883781-a2f5a52b69da?auto=format&fit=crop&w=2400&q=80" alt="Грязный тёмно-синий кроссовер до мойки" id="baBeforeImg">
       </div>
       <div class="handle" id="baHandle"></div>
       <div class="knob" id="baKnob"><i data-lucide="move-horizontal" class="w-5 h-5"></i></div>
